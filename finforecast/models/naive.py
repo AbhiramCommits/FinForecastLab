@@ -26,6 +26,7 @@ class RandomWalkForecaster(Forecaster):
         self.train_end_ = X_train.index.max().strftime("%Y-%m-%d") if len(X_train) else None
         # Residual of a zero forecast is simply the realised return.
         self._set_residuals(y_train, np.zeros(len(y_train)))
+        self.train_dispersion_ = float(np.nanstd(np.asarray(y_train, dtype=float)))
         self.fitted_ = True
         return self
 
@@ -60,6 +61,7 @@ class DriftForecaster(Forecaster):
         drift = self._drift(series_train).reindex(X_train.index).fillna(float(series_train.mean()))
         self._set_residuals(y_train, drift.to_numpy())
         self._drift_train_ = drift
+        self.train_dispersion_ = float(np.nanstd(drift.to_numpy()))
         self.fitted_ = True
         return self
 

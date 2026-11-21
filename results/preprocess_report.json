@@ -13,25 +13,26 @@
       "n_missing_filled": 70,
       "n_missing_raw": 70,
       "n_missing_remaining": 0,
-      "n_outliers_clipped": 31,
+      "n_outliers_clipped": 9,
       "mad_k": 8.0,
+      "mad_window": 252,
       "pct_missing_filled": 0.2982,
-      "pct_outliers_clipped": 0.7926
+      "pct_outliers_clipped": 0.2301
     },
     "stationarity": {
       "series": "SPY",
       "level": {
-        "adf_stat": 0.195055,
-        "adf_pvalue": 0.9719828657485566,
-        "kpss_stat": 5.49571,
+        "adf_stat": -0.224227,
+        "adf_pvalue": 0.9355715308437949,
+        "kpss_stat": 5.510314,
         "kpss_pvalue": 0.01,
         "n_obs": 3912,
         "verdict": "non-stationary"
       },
       "log_returns": {
-        "adf_stat": -13.777957,
-        "adf_pvalue": 9.412685771562999e-26,
-        "kpss_stat": 0.083799,
+        "adf_stat": -18.276615,
+        "adf_pvalue": 2.3132644218693728e-30,
+        "kpss_stat": 0.077355,
         "kpss_pvalue": 0.1,
         "n_obs": 3911,
         "verdict": "stationary"
@@ -87,25 +88,26 @@
       "n_missing_filled": 65,
       "n_missing_raw": 65,
       "n_missing_remaining": 0,
-      "n_outliers_clipped": 28,
+      "n_outliers_clipped": 9,
       "mad_k": 8.0,
+      "mad_window": 252,
       "pct_missing_filled": 0.2769,
-      "pct_outliers_clipped": 0.7159
+      "pct_outliers_clipped": 0.2301
     },
     "stationarity": {
       "series": "AAPL",
       "level": {
-        "adf_stat": -1.742689,
-        "adf_pvalue": 0.40926277473530615,
-        "kpss_stat": 6.088485,
+        "adf_stat": -1.387894,
+        "adf_pvalue": 0.5880657080685299,
+        "kpss_stat": 7.252723,
         "kpss_pvalue": 0.01,
         "n_obs": 3912,
         "verdict": "non-stationary"
       },
       "log_returns": {
-        "adf_stat": -31.172332,
+        "adf_stat": -31.334165,
         "adf_pvalue": 0.0,
-        "kpss_stat": 0.071642,
+        "kpss_stat": 0.056406,
         "kpss_pvalue": 0.1,
         "n_obs": 3911,
         "verdict": "stationary"
@@ -161,25 +163,26 @@
       "n_missing_filled": 70,
       "n_missing_raw": 70,
       "n_missing_remaining": 0,
-      "n_outliers_clipped": 23,
+      "n_outliers_clipped": 7,
       "mad_k": 8.0,
+      "mad_window": 252,
       "pct_missing_filled": 0.2982,
-      "pct_outliers_clipped": 0.5881
+      "pct_outliers_clipped": 0.179
     },
     "stationarity": {
       "series": "TLT",
       "level": {
-        "adf_stat": 0.89871,
-        "adf_pvalue": 0.9930734669981265,
-        "kpss_stat": 8.362081,
+        "adf_stat": 1.142399,
+        "adf_pvalue": 0.9955627181225332,
+        "kpss_stat": 8.814066,
         "kpss_pvalue": 0.01,
         "n_obs": 3912,
         "verdict": "non-stationary"
       },
       "log_returns": {
-        "adf_stat": -60.10475,
+        "adf_stat": -62.791192,
         "adf_pvalue": 0.0,
-        "kpss_stat": 0.144707,
+        "kpss_stat": 0.160623,
         "kpss_pvalue": 0.1,
         "n_obs": 3911,
         "verdict": "stationary"

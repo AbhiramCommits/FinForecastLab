@@ -16,6 +16,8 @@ models/*.json
 
 # Results: summary tables and figures ARE committed so the README is auditable.
 results/figures/*.png.tmp
+results/predictions/
+results_fast/
 
 # Tooling
 .pytest_cache/

@@ -203,8 +203,8 @@ def generate_synthetic_series(symbol: str, start: str, end: str, seed: int = 7) 
         raise ValueError("synthetic range too short")
 
     # --- regime chain -----------------------------------------------------
-    mu_regime = np.array([0.00055, 0.00012, -0.00085])  # bull, calm, bear
-    vol_regime = np.array([0.0080, 0.0125, 0.0240])
+    mu_regime = np.array([0.00050, 0.00010, -0.00070])  # bull, calm, bear
+    vol_regime = np.array([0.0070, 0.0105, 0.0170])
     transition = np.array(
         [
             [0.975, 0.020, 0.005],
@@ -220,19 +220,19 @@ def generate_synthetic_series(symbol: str, start: str, end: str, seed: int = 7) 
     # --- volatility clustering (AR(1) log variance) -----------------------
     h = np.zeros(n)
     for t in range(1, n):
-        h[t] = 0.92 * h[t - 1] + 0.22 * rng.standard_normal()
-    sigma = vol_regime[regimes] * np.exp(np.clip(h, -1.5, 1.5))
+        h[t] = 0.90 * h[t - 1] + 0.18 * rng.standard_normal()
+    sigma = vol_regime[regimes] * np.exp(np.clip(h, -1.2, 1.2))
 
     # --- drift + diffusion + jumps ---------------------------------------
     mu = mu_regime[regimes]
     shocks = rng.standard_normal(n)
-    jumps = (rng.random(n) < 0.0035) * rng.standard_normal(n) * 0.045
+    jumps = (rng.random(n) < 0.003) * rng.standard_normal(n) * 0.030
     returns = mu + sigma * shocks + jumps
 
     # --- extreme outliers (fat fingers) ----------------------------------
     n_outliers = max(4, n // 400)
     outlier_idx = rng.choice(n, size=n_outliers, replace=False)
-    returns[outlier_idx] *= rng.choice([-1.0, 1.0], size=n_outliers) * rng.uniform(6, 11, n_outliers)
+    returns[outlier_idx] *= rng.choice([-1.0, 1.0], size=n_outliers) * rng.uniform(4, 7, n_outliers)
 
     base_price = 60.0 + (_symbol_seed(symbol, 17) % 24_000) / 100.0
     close = base_price * np.exp(np.cumsum(returns))

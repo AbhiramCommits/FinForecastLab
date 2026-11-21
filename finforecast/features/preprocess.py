@@ -24,17 +24,11 @@ def to_log_returns(df: pd.DataFrame | pd.Series) -> pd.Series | pd.DataFrame:
     return np.log(df / df.shift(1)).rename("log_return")
 
 
-def _mad_scale(x: np.ndarray) -> float:
-    """Normal-consistent median absolute deviation."""
-    med = np.nanmedian(x)
-    mad = np.nanmedian(np.abs(x - med))
-    return float(1.4826 * mad)
-
-
 def clean_series(
     df: pd.DataFrame,
     max_gap: int = 5,
     mad_k: float = 8.0,
+    mad_window: int = 252,
     return_report: bool = True,
 ) -> tuple[pd.DataFrame, dict]:
     """Business-day align, fill short gaps and winsorise return outliers.
@@ -46,14 +40,19 @@ def clean_series(
     max_gap:
         Maximum consecutive missing business days forward-filled.
     mad_k:
-        Returns more than ``mad_k`` robust standard deviations from the median
-        are winsorised (clipped) and the price path is adjusted consistently.
+        Returns more than ``mad_k`` robust standard deviations from the rolling
+        median are clipped.
+    mad_window:
+        Trailing window used for the point-in-time median/MAD cap.  A rolling
+        cap means the cleaning rule at day ``t`` uses no future observations.
 
     Returns
     -------
     (clean_df, report):
-        ``clean_df`` additionally contains ``log_return`` and is guaranteed to
-        have a regular business-day index, positive prices and no NaNs.
+        ``clean_df`` additionally contains a robust ``log_return`` column and
+        is guaranteed to have a regular business-day index, positive prices
+        and no NaNs.  The close/high/low/open prices are *not* rewritten by
+        winsorisation; only the return column used for features is clipped.
     """
     if not isinstance(df.index, pd.DatetimeIndex):
         raise TypeError("clean_series expects a DatetimeIndex")
@@ -85,26 +84,25 @@ def clean_series(
     if (filled["close"] <= 0).any():
         raise ValueError("non-positive close prices cannot be log-transformed")
 
-    # 2. Winsorise extreme log returns.
+    # 2. Winsorise extreme log returns with a rolling, point-in-time MAD.
+    #    The cap at day t uses only the trailing ``mad_window`` returns, so
+    #    cleaning itself cannot peek at the future.  Prices are left untouched:
+    #    the clipping only supplies a robust return series for feature
+    #    construction, while the realised target keeps the true market return.
     ret = to_log_returns(filled["close"])
-    scale = _mad_scale(ret.to_numpy())
-    n_outliers = 0
-    if np.isfinite(scale) and scale > 0:
-        med = float(np.nanmedian(ret))
-        lower, upper = med - mad_k * scale, med + mad_k * scale
-        clipped = ret.clip(lower=lower, upper=upper)
-        n_outliers = int((ret != clipped).sum())
-        if n_outliers:
-            adjustment = np.exp(clipped - ret).fillna(1.0)
-            adjustment.iloc[0] = 1.0
-            for col in ("open", "high", "low", "close"):
-                filled[col] = filled[col] * adjustment
-            ret = clipped
-
-    filled["log_return"] = ret
+    trailing = ret.rolling(mad_window, min_periods=min(60, max(20, mad_window // 4)))
+    median = trailing.median()
+    robust_scale = (ret - median).abs().rolling(
+        mad_window, min_periods=min(60, max(20, mad_window // 4))
+    ).median() * 1.4826
+    lower = median - mad_k * robust_scale
+    upper = median + mad_k * robust_scale
+    clipped = ret.clip(lower=lower, upper=upper)
+    n_outliers = int((ret != clipped).sum())
+    filled["log_return"] = clipped
     filled = filled.dropna(subset=["log_return"])
 
-    # 3. Enforce a coherent OHLC shape after adjustment.
+    # 3. Enforce a coherent OHLC shape after filling.
     filled["high"] = filled[["high", "open", "close"]].max(axis=1)
     filled["low"] = filled[["low", "open", "close"]].min(axis=1)
 
@@ -118,6 +116,7 @@ def clean_series(
         "n_missing_remaining": int(filled.isna().sum().sum()),
         "n_outliers_clipped": n_outliers,
         "mad_k": float(mad_k),
+        "mad_window": int(mad_window),
         "pct_missing_filled": round(100.0 * n_missing_filled / max(1, total_cells), 4),
         "pct_outliers_clipped": round(100.0 * n_outliers / max(1, len(filled) - 1), 4),
     }

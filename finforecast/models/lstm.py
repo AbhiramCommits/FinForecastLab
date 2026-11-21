@@ -183,6 +183,9 @@ class LSTMForecaster(Forecaster):
         self.net_.eval()
         self.best_val_loss_ = None if not np.isfinite(best_val) else float(best_val)
         self._tail_ = Xtr[-self.lookback :].copy()
+        self.train_dispersion_ = float(
+            np.nanstd(self._raw_predict(seqs) * self.y_std_ + self.y_mean_)
+        )
 
         # Validation residuals in return units for calibrated intervals.
         if len(v_seqs):
@@ -220,9 +223,17 @@ class LSTMForecaster(Forecaster):
         series: pd.Series,
         alpha: float = 0.9,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        return self.predict_intervals(X, series, (alpha,))[float(alpha)]
+
+    def predict_intervals(
+        self,
+        X: pd.DataFrame,
+        series: pd.Series,
+        alphas: tuple[float, ...] = (0.8, 0.95),
+    ) -> dict[float, tuple[np.ndarray, np.ndarray, np.ndarray]]:
         if len(X) == 0:
             empty = np.array([], dtype=float)
-            return empty, empty.copy(), empty.copy()
+            return {float(a): (empty, empty.copy(), empty.copy()) for a in alphas}
         if self.net_ is None:
             raise RuntimeError("LSTMForecaster is not fitted")
         seqs = self._build_prediction_sequences(X)
@@ -243,15 +254,19 @@ class LSTMForecaster(Forecaster):
         mean = samples_arr.mean(axis=0)
         sigma = samples_arr.std(axis=0, ddof=0)
 
-        z = float(norm.ppf(1.0 - (1.0 - alpha) / 2.0))
-        if len(self.residuals_) >= 10:
-            q_lo, q_hi = empirical_interval(self.residuals_, alpha)
-            center = mean + (q_hi + q_lo) / 2.0
-            half = np.maximum((q_hi - q_lo) / 2.0, z * sigma)
-            lower, upper = center - half, center + half
-        else:  # pragma: no cover - defensive
-            lower, upper = mean - z * sigma, mean + z * sigma
-        return mean, lower, upper
+        out: dict[float, tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
+        for alpha in alphas:
+            alpha = float(alpha)
+            z = float(norm.ppf(1.0 - (1.0 - alpha) / 2.0))
+            if len(self.residuals_) >= 10:
+                q_lo, q_hi = empirical_interval(self.residuals_, alpha)
+                center = mean + (q_hi + q_lo) / 2.0
+                half = np.maximum((q_hi - q_lo) / 2.0, z * sigma)
+                lower, upper = center - half, center + half
+            else:  # pragma: no cover - defensive
+                lower, upper = mean - z * sigma, mean + z * sigma
+            out[alpha] = (mean, lower, upper)
+        return out
 
     # ------------------------------------------------------------------
     def save(self, path: str | Path) -> Path:

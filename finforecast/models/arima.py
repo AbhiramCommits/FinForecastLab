@@ -100,22 +100,25 @@ class ARIMAForecaster(Forecaster):
         # In-sample residual quantiles for interval calibration.
         fitted = np.asarray(self.result_.fittedvalues, dtype=float)
         self._set_residuals(returns.to_numpy()[-len(fitted) :], fitted)
+        self.train_dispersion_ = float(np.nanstd(fitted))
         self.fitted_ = True
         return self
 
     # ------------------------------------------------------------------
-    def _forecast_path(
+    def _forecast_many(
         self,
         X: pd.DataFrame,
         series: pd.Series,
-        alpha: float,
-    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        alphas: tuple[float, ...],
+    ) -> dict[float, tuple[np.ndarray, np.ndarray, np.ndarray]]:
         if self.result_ is None:
             raise RuntimeError("ARIMAForecaster is not fitted")
         res = self.result_
         current_end = self._train_index_[-1]
-        point, lower, upper = [], [], []
-        significance = 1.0 - alpha
+        means: list[float] = []
+        bounds: dict[float, tuple[list[float], list[float]]] = {
+            float(a): ([], []) for a in alphas
+        }
 
         for date in X.index:
             new_obs = series.loc[(series.index > current_end) & (series.index <= date)].dropna()
@@ -126,19 +129,25 @@ class ARIMAForecaster(Forecaster):
                 current_end = new_obs.index[-1]
             forecast = res.get_forecast(steps=self.config.horizon)
             mean = np.asarray(forecast.predicted_mean, dtype=float)
-            ci = np.asarray(forecast.conf_int(alpha=significance), dtype=float)
-            point.append(float(mean[-1]))
-            lower.append(float(ci[-1, 0]))
-            upper.append(float(ci[-1, 1]))
+            means.append(float(mean[-1]))
+            for alpha in alphas:
+                # statsmodels takes the *significance* level.
+                ci = np.asarray(forecast.conf_int(alpha=1.0 - float(alpha)), dtype=float)
+                bounds[float(alpha)][0].append(float(ci[-1, 0]))
+                bounds[float(alpha)][1].append(float(ci[-1, 1]))
 
-        return (
-            np.asarray(point, dtype=float),
-            np.asarray(lower, dtype=float),
-            np.asarray(upper, dtype=float),
-        )
+        point = np.asarray(means, dtype=float)
+        return {
+            float(alpha): (
+                point,
+                np.asarray(bounds[float(alpha)][0], dtype=float),
+                np.asarray(bounds[float(alpha)][1], dtype=float),
+            )
+            for alpha in alphas
+        }
 
     def predict(self, X: pd.DataFrame, series: pd.Series) -> np.ndarray:
-        return self._forecast_path(X, series, alpha=0.9)[0]
+        return self._forecast_many(X, series, (0.9,))[0.9][0]
 
     def predict_interval(
         self,
@@ -147,8 +156,16 @@ class ARIMAForecaster(Forecaster):
         alpha: float = 0.9,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         # SARIMAX's own forecast intervals (alpha is significance there, so we
-        # convert nominal coverage -> significance inside _forecast_path).
-        return self._forecast_path(X, series, alpha=alpha)
+        # convert nominal coverage -> significance inside _forecast_many).
+        return self._forecast_many(X, series, (alpha,))[float(alpha)]
+
+    def predict_intervals(
+        self,
+        X: pd.DataFrame,
+        series: pd.Series,
+        alphas: tuple[float, ...] = (0.8, 0.95),
+    ) -> dict[float, tuple[np.ndarray, np.ndarray, np.ndarray]]:
+        return self._forecast_many(X, series, alphas)
 
     def metadata(self) -> dict:
         meta = super().metadata()

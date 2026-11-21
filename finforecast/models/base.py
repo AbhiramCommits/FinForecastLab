@@ -36,6 +36,9 @@ class Forecaster(ABC):
         self.feature_names_: list[str] = []
         self.n_train_: int = 0
         self.fitted_: bool = False
+        # Std-dev of in-sample/training predictions; used to size positions
+        # without looking at the test block.
+        self.train_dispersion_: float = 0.0
 
     # -- required ---------------------------------------------------------
     @abstractmethod
@@ -54,6 +57,15 @@ class Forecaster(ABC):
         """Return point forecasts of the horizon log return for each X row."""
 
     # -- uncertainty ------------------------------------------------------
+    def _interval_from_residuals(self, point: np.ndarray, alpha: float) -> tuple[np.ndarray, np.ndarray]:
+        if len(self.residuals_) >= 10:
+            lo, hi = empirical_interval(self.residuals_, alpha)
+        else:  # pragma: no cover - defensive, all models set residuals
+            sigma = float(np.float64(0.01))
+            z = float(norm.ppf(1.0 - (1.0 - alpha) / 2.0))
+            lo, hi = -z * sigma, z * sigma
+        return np.minimum(point + lo, point), np.maximum(point + hi, point)
+
     def predict_interval(
         self,
         X: pd.DataFrame,
@@ -67,15 +79,26 @@ class Forecaster(ABC):
         if not 0.0 < alpha < 1.0:
             raise ValueError("alpha must be in (0, 1)")
         point = np.asarray(self.predict(X, series), dtype=float).reshape(-1)
-        if len(self.residuals_) >= 10:
-            lo, hi = empirical_interval(self.residuals_, alpha)
-        else:  # pragma: no cover - defensive, all models set residuals
-            sigma = float(np.float64(0.01))
-            z = float(norm.ppf(1.0 - (1.0 - alpha) / 2.0))
-            lo, hi = -z * sigma, z * sigma
-        lower = np.minimum(point + lo, point)
-        upper = np.maximum(point + hi, point)
+        lower, upper = self._interval_from_residuals(point, alpha)
         return point, lower, upper
+
+    def predict_intervals(
+        self,
+        X: pd.DataFrame,
+        series: pd.Series,
+        alphas: tuple[float, ...] = (0.8, 0.95),
+    ) -> dict[float, tuple[np.ndarray, np.ndarray, np.ndarray]]:
+        """Intervals at several coverage levels sharing one point forecast.
+
+        The backtest engine uses this to measure 80% and 95% coverage without
+        paying for the point forecast twice.
+        """
+        point = np.asarray(self.predict(X, series), dtype=float).reshape(-1)
+        out = {}
+        for alpha in alphas:
+            lower, upper = self._interval_from_residuals(point, alpha)
+            out[float(alpha)] = (point, lower, upper)
+        return out
 
     # -- bookkeeping ------------------------------------------------------
     def _set_residuals(self, y_true: pd.Series | np.ndarray, y_pred: np.ndarray) -> None:

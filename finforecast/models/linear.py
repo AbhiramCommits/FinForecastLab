@@ -68,6 +68,7 @@ class RidgeForecaster(Forecaster):
         resid_on = X_val if has_val else X_train
         resid_y = y_val if has_val else y_train
         self._set_residuals(resid_y, self.predict(resid_on, series_train))
+        self.train_dispersion_ = float(np.nanstd(self.predict(X_train, series_train)))
         self.fitted_ = True
         return self
 
