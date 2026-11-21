@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-21T08:48:33+00:00",
+  "generated_at": "2026-11-21T09:18:14+00:00",
   "fast": false,
   "seed": 7,
   "symbols": [
@@ -29,13 +29,13 @@
   "val_size": 300,
   "test_size": 126,
   "step": 126,
-  "wall_clock_s": 358.55,
+  "wall_clock_s": 375.72,
   "model_wall_clock_s": {
-    "naive": 0.06,
-    "drift": 0.1,
-    "ridge": 3.89,
-    "arima": 194.45,
-    "lstm": 159.08
+    "naive": 0.07,
+    "drift": 0.11,
+    "ridge": 2.95,
+    "arima": 213.61,
+    "lstm": 158.19
   },
   "best_by_metric": {
     "annualized_return": {
@@ -194,7 +194,7 @@
       "n_obs": 6804
     },
     "lstm": {
-      "coverage_80": 0.7898,
+      "coverage_80": 0.7897,
       "coverage_95": 0.9321,
       "n_obs": 6804
     }

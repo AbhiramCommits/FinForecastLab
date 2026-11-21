@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-21T08:52:13+00:00",
+  "generated_at": "2026-11-21T09:09:38+00:00",
   "base_url": "http://127.0.0.1:8011",
   "endpoint": "POST /predict",
   "request": {
@@ -15,21 +15,21 @@
   "api_version": "1.0.0",
   "client_latency_ms": {
     "n": 100,
-    "mean": 48.482,
-    "p50": 44.774,
-    "p95": 59.949,
-    "p99": 122.955,
-    "min": 40.907,
-    "max": 170.393
+    "mean": 48.497,
+    "p50": 46.755,
+    "p95": 57.989,
+    "p99": 79.039,
+    "min": 41.319,
+    "max": 106.544
   },
   "server_latency_ms": {
     "n": 100,
-    "mean": 46.785,
-    "p50": 43.063,
-    "p95": 57.513,
-    "p99": 120.385,
-    "min": 39.536,
-    "max": 168.499
+    "mean": 46.673,
+    "p50": 45.057,
+    "p95": 54.553,
+    "p99": 76.943,
+    "min": 39.865,
+    "max": 104.698
   },
   "note": "Sequential requests from one client to a local uvicorn process. client_latency_ms includes HTTP and feature construction; server_latency_ms is the value reported inside the response."
 }
