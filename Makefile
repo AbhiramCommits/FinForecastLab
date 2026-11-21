@@ -35,7 +35,7 @@ export:
 	$(PY) scripts/export_models.py
 
 api:
-	$(PY) -m uvicorn finforecast.api.main:app --host 0.0.0.0 --port 8000
+	$(PY) -m uvicorn finforecast.api.main:app --host 0.0.0.0 --port 8011
 
 test:
 	$(PY) -m ruff check .
@@ -51,7 +51,7 @@ docker-build:
 	docker build -t finforecastlab:latest .
 
 docker-run:
-	docker run --rm -p 8000:8000 finforecastlab:latest
+	docker run --rm -p 8011:8000 finforecastlab:latest
 
 clean:
 	rm -rf data/raw/*.csv data/processed/*.parquet results/figures/*.png .pytest_cache .ruff_cache

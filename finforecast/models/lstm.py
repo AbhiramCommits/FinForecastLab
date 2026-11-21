@@ -211,6 +211,16 @@ class LSTMForecaster(Forecaster):
         combined = np.vstack([self._tail_, Xs])
         return self._sequence_windows(combined, None)[0][-len(X) :]
 
+    def set_context(self, X_context: pd.DataFrame) -> LSTMForecaster:
+        """Replace the stored tail with the most recent pre-test rows."""
+        if self.scaler_ is None:
+            raise RuntimeError("LSTMForecaster is not fitted")
+        if X_context is None or len(X_context) == 0:
+            return self
+        scaled = normalize_apply(self.scaler_, X_context[self.feature_names_])
+        self._tail_ = scaled.iloc[-self.lookback :].to_numpy(dtype=np.float32)
+        return self
+
     def predict(self, X: pd.DataFrame, series: pd.Series) -> np.ndarray:
         if len(X) == 0:
             return np.array([], dtype=float)

@@ -134,3 +134,12 @@ class Forecaster(ABC):
 
     def __repr__(self) -> str:  # pragma: no cover - debugging aid
         return f"{type(self).__name__}(name={self.name!r}, fitted={self.fitted_})"
+
+    def set_context(self, X_context: pd.DataFrame) -> Forecaster:
+        """Provide the rows immediately preceding the prediction block.
+
+        Sequence models use this to keep the LSTM window temporally
+        continuous; point-in-time tabular models ignore it.  Rows must lie
+        strictly before the first predicted row.
+        """
+        return self

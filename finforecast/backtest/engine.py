@@ -128,6 +128,11 @@ def run_backtest(
         if hasattr(model, "order_"):
             fold_orders.append(list(model.order_))
 
+        # Give sequence models the rows immediately before the test block so
+        # the LSTM window does not jump over the validation/embargo segment.
+        context_start = max(0, int(test_idx[0]) - int(config.lookback))
+        model.set_context(X.iloc[context_start : int(test_idx[0])])
+
         intervals = model.predict_intervals(
             X.iloc[test_idx], returns, alphas=(0.8, 0.95)
         )

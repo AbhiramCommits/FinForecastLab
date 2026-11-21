@@ -270,10 +270,14 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--symbols", default="SPY,AAPL,TLT")
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--output-dir", default=None)
+    parser.add_argument("--root", default=None, help="project root (data/models/results)")
     parser.add_argument("--no-figures", action="store_true")
     args = parser.parse_args(argv)
 
     config = fast_config(args.seed) if args.fast else Config(seed=args.seed)
+    if args.root:
+        config.root = Path(args.root).resolve()
+        config.__post_init__()
     config.tickers = tuple(s.strip().upper() for s in args.symbols.split(",") if s.strip())
     models = [m.strip().lower() for m in args.models.split(",") if m.strip()]
     unknown = sorted(set(models) - set(MODEL_NAMES))
