@@ -163,11 +163,15 @@ def fetch_series(
     cache_dir = Path(cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
 
+    # A local cache is always preferred and works fully offline.
+    cached = _from_cache(symbol, start, end, cache_dir)
+    if cached is not None:
+        return cached
+
     if os.environ.get("FINFORECAST_OFFLINE", "0") in {"1", "true", "yes"}:
-        raise RuntimeError("offline mode enabled: network sources skipped")
+        raise RuntimeError("offline mode enabled: no cache and network sources skipped")
 
     for source_fn in (
-        lambda: _from_cache(symbol, start, end, cache_dir),
         lambda: _from_yfinance(symbol, start, end),
         lambda: _from_stooq(symbol, start, end),
     ):
