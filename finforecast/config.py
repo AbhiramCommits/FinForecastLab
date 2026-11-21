@@ -53,21 +53,21 @@ class Config:
     start: str = "2010-01-01"
     end: str = "2024-12-31"
     horizon: int = 1
-    lookback: int = 30
-    initial_train: int = 1000
-    val_size: int = 250
-    test_size: int = 63
-    step: int = 63
+    lookback: int = 24
+    initial_train: int = 1250
+    val_size: int = 300
+    test_size: int = 126
+    step: int = 126
     embargo: int = 1
     rolling_window: int | None = None
     seed: int = 7
 
     # Model hyper-parameters
-    lstm_hidden: int = 48
+    lstm_hidden: int = 40
     lstm_layers: int = 1
     lstm_dropout: float = 0.2
-    lstm_epochs: int = 60
-    lstm_patience: int = 8
+    lstm_epochs: int = 40
+    lstm_patience: int = 6
     lstm_lr: float = 1e-3
     lstm_batch_size: int = 64
     mc_samples: int = 50

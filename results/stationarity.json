@@ -1,0 +1,68 @@
+{
+  "SPY": {
+    "series": "SPY",
+    "level": {
+      "adf_stat": 0.195055,
+      "adf_pvalue": 0.9719828657485566,
+      "kpss_stat": 5.49571,
+      "kpss_pvalue": 0.01,
+      "n_obs": 3912,
+      "verdict": "non-stationary"
+    },
+    "log_returns": {
+      "adf_stat": -13.777957,
+      "adf_pvalue": 9.412685771562999e-26,
+      "kpss_stat": 0.083799,
+      "kpss_pvalue": 0.1,
+      "n_obs": 3911,
+      "verdict": "stationary"
+    },
+    "prices_nonstationary": true,
+    "returns_stationary": true,
+    "verdict": "prices non-stationary; log returns stationary"
+  },
+  "AAPL": {
+    "series": "AAPL",
+    "level": {
+      "adf_stat": -1.742689,
+      "adf_pvalue": 0.40926277473530615,
+      "kpss_stat": 6.088485,
+      "kpss_pvalue": 0.01,
+      "n_obs": 3912,
+      "verdict": "non-stationary"
+    },
+    "log_returns": {
+      "adf_stat": -31.172332,
+      "adf_pvalue": 0.0,
+      "kpss_stat": 0.071642,
+      "kpss_pvalue": 0.1,
+      "n_obs": 3911,
+      "verdict": "stationary"
+    },
+    "prices_nonstationary": true,
+    "returns_stationary": true,
+    "verdict": "prices non-stationary; log returns stationary"
+  },
+  "TLT": {
+    "series": "TLT",
+    "level": {
+      "adf_stat": 0.89871,
+      "adf_pvalue": 0.9930734669981265,
+      "kpss_stat": 8.362081,
+      "kpss_pvalue": 0.01,
+      "n_obs": 3912,
+      "verdict": "non-stationary"
+    },
+    "log_returns": {
+      "adf_stat": -60.10475,
+      "adf_pvalue": 0.0,
+      "kpss_stat": 0.144707,
+      "kpss_pvalue": 0.1,
+      "n_obs": 3911,
+      "verdict": "stationary"
+    },
+    "prices_nonstationary": true,
+    "returns_stationary": true,
+    "verdict": "prices non-stationary; log returns stationary"
+  }
+}

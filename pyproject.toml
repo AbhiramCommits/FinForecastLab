@@ -18,7 +18,8 @@ exclude = [".venv", "data", "results", "models", "notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "UP", "B", "SIM", "C4", "PIE"]
-ignore = ["E501", "B008", "SIM108"]
+# X / y are the conventional names for design matrices and targets.
+ignore = ["E501", "B008", "SIM108", "N803", "N806"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["N806", "B011"]
