@@ -1,0 +1,30 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.Python
+
+# Data & artifacts (raw data is regenerated from a pinned synthetic seed or
+# fetched from a public source; large binaries stay out of git)
+data/raw/*.csv
+data/processed/*.parquet
+models/*.pt
+models/*.pkl
+models/*.json
+
+# Results: summary tables and figures ARE committed so the README is auditable.
+results/figures/*.png.tmp
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.ipynb_checkpoints/
+.DS_Store
+
+# Docker
+*.log

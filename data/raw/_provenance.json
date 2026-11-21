@@ -1,0 +1,29 @@
+{
+  "AAPL": {
+    "cached_from_disk": true,
+    "end": "2024-12-31",
+    "fetched_at": "2026-11-21T08:23:53+00:00",
+    "rows": 3913,
+    "source": "synthetic",
+    "start": "2010-01-01",
+    "synthetic_seed": 7
+  },
+  "SPY": {
+    "cached_from_disk": true,
+    "end": "2024-12-31",
+    "fetched_at": "2026-11-21T08:23:53+00:00",
+    "rows": 3913,
+    "source": "synthetic",
+    "start": "2010-01-01",
+    "synthetic_seed": 7
+  },
+  "TLT": {
+    "cached_from_disk": true,
+    "end": "2024-12-31",
+    "fetched_at": "2026-11-21T08:23:53+00:00",
+    "rows": 3913,
+    "source": "synthetic",
+    "start": "2010-01-01",
+    "synthetic_seed": 7
+  }
+}
