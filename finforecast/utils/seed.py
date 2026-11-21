@@ -21,7 +21,8 @@ def set_all_seeds(seed: int) -> None:
         torch.use_deterministic_algorithms(True, warn_only=True)
         torch.backends.cudnn.deterministic = True
         torch.backends.cudnn.benchmark = False
-        # A single thread keeps LSTM training bit-reproducible on CPU.
-        torch.set_num_threads(1)
+        # A small fixed thread count is deterministic across runs on a machine
+        # and fast enough for the tiny CPU models used here.
+        torch.set_num_threads(max(1, min(4, os.cpu_count() or 1)))
     except ImportError:  # pragma: no cover - torch is a hard dependency
         pass

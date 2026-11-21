@@ -63,13 +63,14 @@ class Config:
     seed: int = 7
 
     # Model hyper-parameters
-    lstm_hidden: int = 40
+    lstm_hidden: int = 32
     lstm_layers: int = 1
     lstm_dropout: float = 0.2
     lstm_epochs: int = 40
     lstm_patience: int = 6
-    lstm_lr: float = 1e-3
-    lstm_batch_size: int = 64
+    lstm_lr: float = 1e-4
+    lstm_weight_decay: float = 1e-2
+    lstm_batch_size: int = 128
     mc_samples: int = 50
 
     arima_max_p: int = 2
