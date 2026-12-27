@@ -28,6 +28,7 @@ make install
    make data
    make dataset
    make experiments
+   make compare
    make export
    ```
 

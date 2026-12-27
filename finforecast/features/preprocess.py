@@ -31,14 +31,14 @@ def clean_series(
     mad_window: int = 252,
     return_report: bool = True,
 ) -> tuple[pd.DataFrame, dict]:
-    """Business-day align, fill short gaps and winsorise return outliers.
+    """Drop weekends, fill short gaps and winsorise return outliers.
 
     Parameters
     ----------
     df:
         Raw OHLCV frame with a DatetimeIndex.
     max_gap:
-        Maximum consecutive missing business days forward-filled.
+        Maximum consecutive missing trading days forward-filled.
     mad_k:
         Returns more than ``mad_k`` robust standard deviations from the rolling
         median are clipped.
@@ -50,7 +50,7 @@ def clean_series(
     -------
     (clean_df, report):
         ``clean_df`` additionally contains a robust ``log_return`` column and
-        is guaranteed to have a regular business-day index, positive prices
+        has only days the market was open, positive prices
         and no NaNs.  The close/high/low/open prices are *not* rewritten by
         winsorisation; only the return column used for features is clipped.
     """
@@ -59,9 +59,10 @@ def clean_series(
     df = df.sort_index()
     original_rows = len(df)
 
-    # 1. Business-day reindex. Holidays and weekends introduced here are
-    #    forward-filled; true long gaps remain and are reported.
-    calendar = pd.bdate_range(df.index.min(), df.index.max())
+    # 1. The feed's own dates are the calendar. A date that is absent was a market
+    #    holiday: filling it would invent a day with a zero return. A date that is
+    #    present without a price is a real gap and gets forward-filled.
+    calendar = df.index[df.index.dayofweek < 5].unique()
     reindexed = df.reindex(calendar)
     n_missing_raw = int(reindexed.isna().sum().sum())
 

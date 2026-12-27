@@ -1,14 +1,15 @@
 PY := .venv/bin/python
 PIP := .venv/bin/pip
 
-.PHONY: help install data dataset experiments fast experiments-fast export api test lint format docker-build docker-run clean
+.PHONY: help install data dataset experiments experiments-fast compare export api test lint format docker-build docker-run clean
 
 help:
 	@echo "install          create venv and install pinned dependencies"
-	@echo "data             download/cache raw series (offline fallback to synthetic)"
+	@echo "data             download/cache real daily prices"
 	@echo "dataset          build point-in-time features into data/processed"
 	@echo "experiments      full walk-forward backtest for every model x symbol"
 	@echo "experiments-fast CI-sized backtest (fewer folds, fewer LSTM epochs)"
+	@echo "compare          test every model against the simple baselines"
 	@echo "export           train final models on all history into models/"
 	@echo "api              serve the FastAPI app on :8000"
 	@echo "test             ruff check + pytest with 80% coverage gate"
@@ -30,6 +31,9 @@ experiments:
 
 experiments-fast:
 	$(PY) scripts/run_experiments.py --fast
+
+compare:
+	$(PY) scripts/compare_baselines.py
 
 export:
 	$(PY) scripts/export_models.py

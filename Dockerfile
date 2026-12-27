@@ -21,7 +21,8 @@ RUN useradd --create-home --uid 10001 appuser
 COPY pyproject.toml ./
 COPY finforecast ./finforecast
 COPY scripts ./scripts
-COPY results ./results
+# The image serves the synthetic market, so it carries that market's metrics.
+COPY results/synthetic ./results
 
 # Build the deterministic dataset and servable artifacts inside the image so
 # the container is self-contained (no large binaries are committed to git).

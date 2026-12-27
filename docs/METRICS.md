@@ -242,6 +242,5 @@ which is why the README reports measured coverage rather than assuming it.
    diversified portfolio.
 3. **Zero forecasts.** Random-walk MAPE and directional accuracy are degenerate
    by construction and are labelled as such.
-4. **Synthetic data.** The committed artifacts were produced on a deterministic
-   synthetic market because no live source was reachable; treat absolute levels
-   as pipeline validation, not market evidence.
+4. **Two markets.** `results/` holds real prices. `results/synthetic/` holds the
+   generated market, which only shows that the pipeline runs.
