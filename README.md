@@ -26,8 +26,8 @@ price, a 90%-style interval at the caller's chosen coverage, an uncertainty
 `sigma`, and a signal; the backtest reports what that rule would have earned
 after 5 bp costs and whether it beat simply holding the asset.
 
-> **Data note.** No live market source was reachable during this build:
-> `yfinance` is not installed and the Stooq CSV endpoint returned an HTTP error
+> **Data note.** I could not reach a live market source when I ran this:
+> `yfinance` was not installed and the Stooq CSV endpoint returned an HTTP error
 > page. `data/raw/_provenance.json` therefore records `source: "synthetic"` for
 > all three symbols (deterministic seed 7, regime-switching GBM with volatility
 > clustering, jumps, gaps and injected outliers). The numbers below are a
@@ -177,7 +177,7 @@ make export                  # final models + metadata into models/
 make api                     # uvicorn on http://127.0.0.1:8011
 ```
 
-`make experiments` took **375.72 s** on the build machine for the complete grid
+`make experiments` took **375.72 s** on my M3 MacBook Air for the complete grid
 (`results/summary.json`); `make experiments-fast` is the CI-sized variant.
 
 ### Query the API
