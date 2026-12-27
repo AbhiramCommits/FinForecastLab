@@ -250,14 +250,12 @@ def write_findings(rows: list[dict], summary: dict, path: Path) -> None:
     paragraph = (
         f"Across {summary['folds']} walk-forward folds and {summary['oos_days']} out-of-sample "
         f"trading days per model-symbol pair (embargo {summary['embargo']} day(s), "
-        f"{summary['transaction_cost_bps']:.0f} bp transaction costs), the ranking is "
-        "unambiguous but not flattering: next-day return forecasts carry very little signal, "
-        "so risk-adjusted performance is dominated by a few regimes and by turnover costs. "
+        f"{summary['transaction_cost_bps']:.0f} bp transaction costs), these are the "
+        "best and worst strategies per symbol. "
         + " ".join(lines)
         + f" Pooled interval coverage was {coverage_txt} at the 80%/95% nominal levels. "
-        "The random walk is the honest reference: any model that does not beat it on RMSE and "
-        "directional accuracy has not learned a tradable edge, regardless of how its equity "
-        "curve happens to look in this sample."
+        "baseline_comparison.csv tests each model against a zero forecast, always "
+        "saying up, and holding the asset."
     )
     path.write_text("# Findings\n\n" + paragraph + "\n")
 

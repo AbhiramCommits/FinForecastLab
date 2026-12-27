@@ -1,13 +1,17 @@
-"""Data ingestion with layered offline fallback.
+"""Data ingestion.
 
 Sources are attempted in this order:
 
 1. a local cache CSV in ``cache_dir`` (fully offline),
 2. ``yfinance`` when installed and the network answers,
 3. the Stooq daily CSV endpoint through ``httpx`` + pandas,
-4. a deterministic synthetic regime-switching GBM (always available).
+4. with ``--offline`` (or ``FINFORECAST_OFFLINE=1``) only: a deterministic
+   synthetic regime-switching GBM.
 
-The synthetic generator is not a toy: it injects volatility clustering,
+If the real sources fail, loading stops with an error. Synthetic prices are never
+used unless they were asked for.
+
+The synthetic generator injects volatility clustering,
 regime changes, jumps, missing-data gaps and extreme outliers so every
 downstream stage (cleaning, winsorising, feature building, backtesting) is
 exercised even with zero network access.
@@ -16,6 +20,7 @@ exercised even with zero network access.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import io
 import json
 import os
@@ -54,7 +59,8 @@ def _standardize(df: pd.DataFrame) -> pd.DataFrame:
         df.columns = [str(c[0]) if isinstance(c, tuple) else str(c) for c in df.columns]
     rename = {c: str(c).strip().lower() for c in df.columns}
     df = df.rename(columns=rename)
-    df.index = pd.DatetimeIndex(idx).normalize()
+    # Yahoo dates carry the exchange's time zone; the trading day is what counts.
+    df.index = pd.DatetimeIndex(idx).tz_localize(None).normalize()
     df.index.name = "date"
     keep = [c for c in STANDARD_COLUMNS if c in df.columns]
     if "close" not in keep:
@@ -108,7 +114,9 @@ def _from_yfinance(symbol: str, start: str, end: str) -> pd.DataFrame | None:
         return None
     try:
         ticker = yf.Ticker(symbol)
-        raw = ticker.history(start=start, end=end, auto_adjust=True, timeout=_NETWORK_TIMEOUT)
+        # Yahoo leaves out the end day itself.
+        stop = (pd.Timestamp(end) + pd.Timedelta(days=1)).strftime("%Y-%m-%d")
+        raw = ticker.history(start=start, end=stop, auto_adjust=True, timeout=_NETWORK_TIMEOUT)
         if raw is None or raw.empty:
             return None
         df = _standardize(raw)
@@ -147,6 +155,10 @@ def _from_stooq(symbol: str, start: str, end: str) -> pd.DataFrame | None:
         return None
 
 
+def _offline() -> bool:
+    return os.environ.get("FINFORECAST_OFFLINE", "0") in {"1", "true", "yes"}
+
+
 def fetch_series(
     symbol: str,
     start: str,
@@ -156,8 +168,7 @@ def fetch_series(
     """Return an OHLCV frame with a DatetimeIndex from the first working source.
 
     The chosen source is stored in ``df.attrs["source"]``.  Raises
-    ``RuntimeError`` when no network source is reachable; callers fall back to
-    :func:`generate_synthetic_series`.
+    ``RuntimeError`` when no network source is reachable.
     """
     symbol = symbol.upper()
     cache_dir = Path(cache_dir)
@@ -168,7 +179,7 @@ def fetch_series(
     if cached is not None:
         return cached
 
-    if os.environ.get("FINFORECAST_OFFLINE", "0") in {"1", "true", "yes"}:
+    if _offline():
         raise RuntimeError("offline mode enabled: no cache and network sources skipped")
 
     for source_fn in (
@@ -294,6 +305,8 @@ def load_dataset(config: Config, symbols: list[str] | None = None) -> dict[str, 
         used_source = "synthetic"
         cached = False
         prior = provenance.get(symbol, {})
+        if not _offline() and prior.get("source") == "synthetic":
+            config.raw_path(symbol).unlink(missing_ok=True)  # do not mistake it for real prices
         try:
             df = fetch_series(symbol, config.start, config.end, config.raw_dir)
             used_source = df.attrs.get("source", "cache")
@@ -302,15 +315,15 @@ def load_dataset(config: Config, symbols: list[str] | None = None) -> dict[str, 
                 # A local cache hit keeps the original provenance of the bytes
                 # (synthetic / yfinance / stooq) rather than mislabelling it.
                 used_source = prior.get("source", "cache")
-        except Exception:
+        except RuntimeError:
+            if not _offline():
+                raise
             df = generate_synthetic_series(symbol, config.start, config.end, seed=config.seed)
-        if df.empty:
-            df = generate_synthetic_series(symbol, config.start, config.end, seed=config.seed)
-            used_source = "synthetic"
 
         out_path = config.raw_path(symbol)
         df.to_csv(out_path)
         dataset[symbol] = df
+        fetched_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
         provenance[symbol] = {
             "source": used_source,
             "cached_from_disk": cached,
@@ -318,7 +331,8 @@ def load_dataset(config: Config, symbols: list[str] | None = None) -> dict[str, 
             "rows": int(len(df)),
             "start": df.index.min().strftime("%Y-%m-%d"),
             "end": df.index.max().strftime("%Y-%m-%d"),
-            "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "fetched_at": prior.get("fetched_at", fetched_at) if cached else fetched_at,
+            "sha256": hashlib.sha256(out_path.read_bytes()).hexdigest(),
         }
         logger.info(
             "%s: %d rows | %s -> %s | source=%s",

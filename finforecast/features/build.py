@@ -47,8 +47,8 @@ def make_features(df: pd.DataFrame, config: Config) -> tuple[pd.DataFrame, pd.Se
     Parameters
     ----------
     df:
-        Cleaned OHLCV frame with a ``log_return`` column and a regular
-        business-day index (output of :func:`clean_series`).
+        Cleaned OHLCV frame with a ``log_return`` column and one row
+        per trading day (output of :func:`clean_series`).
     config:
         Supplies ``horizon`` (target horizon).
 
@@ -97,7 +97,7 @@ def make_features(df: pd.DataFrame, config: Config) -> tuple[pd.DataFrame, pd.Se
     feats["range_vol_21"] = ((df["high"] - df["low"]) / close).rolling(21).mean()
     feats["parkinson_vol_21"] = _parkinson_vol(df, 21)
 
-    # 7. Day-of-week one-hots (Mon..Fri; weekends never appear on a bday index)
+    # 7. Day-of-week one-hots (Mon..Fri; weekends are dropped by clean_series)
     dow = df.index.dayofweek
     for i, day in enumerate(("mon", "tue", "wed", "thu", "fri")):
         feats[f"dow_{day}"] = pd.Series((dow == i).astype(float), index=df.index)

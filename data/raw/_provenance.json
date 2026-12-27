@@ -2,28 +2,31 @@
   "AAPL": {
     "cached_from_disk": false,
     "end": "2024-12-31",
-    "fetched_at": "2026-11-21T08:41:59+00:00",
-    "rows": 3913,
-    "source": "synthetic",
-    "start": "2010-01-01",
-    "synthetic_seed": 7
+    "fetched_at": "2026-12-27T12:15:54+00:00",
+    "rows": 3774,
+    "sha256": "719db952fcd799b9782e90ccc41d231bd2543035d470fcb472535e417a39c858",
+    "source": "yfinance",
+    "start": "2010-01-04",
+    "synthetic_seed": null
   },
   "SPY": {
     "cached_from_disk": false,
     "end": "2024-12-31",
-    "fetched_at": "2026-11-21T08:41:58+00:00",
-    "rows": 3913,
-    "source": "synthetic",
-    "start": "2010-01-01",
-    "synthetic_seed": 7
+    "fetched_at": "2026-12-27T12:15:54+00:00",
+    "rows": 3774,
+    "sha256": "ed41f177876e9b0829697b2c221dfdaeb3ffd730dfa95fe69943755e4007307c",
+    "source": "yfinance",
+    "start": "2010-01-04",
+    "synthetic_seed": null
   },
   "TLT": {
     "cached_from_disk": false,
     "end": "2024-12-31",
-    "fetched_at": "2026-11-21T08:41:59+00:00",
-    "rows": 3913,
-    "source": "synthetic",
-    "start": "2010-01-01",
-    "synthetic_seed": 7
+    "fetched_at": "2026-12-27T12:15:54+00:00",
+    "rows": 3774,
+    "sha256": "af966e0165497337adecfe221f78bbd781f147e822535686e179d591a2084cba",
+    "source": "yfinance",
+    "start": "2010-01-04",
+    "synthetic_seed": null
   }
 }

@@ -38,7 +38,7 @@ def main(argv: list[str] | None = None) -> None:
         f"Captured at {datetime.now(UTC).isoformat(timespec='seconds')} "
         f"from `{base}`.\n"
     )
-    doc.append("All bodies below are verbatim HTTP responses.\n")
+    doc.append("All bodies below are HTTP responses from models trained on the synthetic market.\n")
 
     with httpx.Client(base_url=base, timeout=60.0) as client:
         # Health ---------------------------------------------------------
@@ -122,7 +122,7 @@ def main(argv: list[str] | None = None) -> None:
         doc.append("## `POST /predict` — caller-supplied history\n")
         doc.append(
             "The request file (`docs/history_request_example.json`) carries 130 OHLCV "
-            "rows and is sent verbatim; the model builds the same point-in-time "
+            "rows and is sent as is; the model builds the same point-in-time "
             "features it saw during training.\n"
         )
         doc.append(

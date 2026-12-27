@@ -1,0 +1,202 @@
+{
+  "generated_at": "2026-11-21T09:18:14+00:00",
+  "fast": false,
+  "seed": 7,
+  "symbols": [
+    "SPY",
+    "AAPL",
+    "TLT"
+  ],
+  "models": [
+    "naive",
+    "drift",
+    "ridge",
+    "arima",
+    "lstm"
+  ],
+  "folds": 18,
+  "folds_by_symbol": {
+    "AAPL": 18,
+    "SPY": 18,
+    "TLT": 18
+  },
+  "oos_days": 2268,
+  "oos_days_total": 6804,
+  "embargo": 1,
+  "horizon": 1,
+  "transaction_cost_bps": 5.0,
+  "initial_train": 1250,
+  "val_size": 300,
+  "test_size": 126,
+  "step": 126,
+  "wall_clock_s": 375.72,
+  "model_wall_clock_s": {
+    "naive": 0.07,
+    "drift": 0.11,
+    "ridge": 2.95,
+    "arima": 213.61,
+    "lstm": 158.19
+  },
+  "best_by_metric": {
+    "annualized_return": {
+      "model": "arima",
+      "symbol": "TLT",
+      "value": 0.12478
+    },
+    "calmar": {
+      "model": "arima",
+      "symbol": "TLT",
+      "value": 0.460197
+    },
+    "directional_accuracy": {
+      "model": "arima",
+      "symbol": "TLT",
+      "value": 0.521164
+    },
+    "hit_rate": {
+      "model": "arima",
+      "symbol": "TLT",
+      "value": 0.521164
+    },
+    "information_coefficient": {
+      "model": "arima",
+      "symbol": "AAPL",
+      "value": 0.015452
+    },
+    "information_ratio": {
+      "model": "arima",
+      "symbol": "AAPL",
+      "value": -0.317871
+    },
+    "mae": {
+      "model": "naive",
+      "symbol": "TLT",
+      "value": 0.007987
+    },
+    "mape": {
+      "model": "naive",
+      "symbol": "SPY",
+      "value": 100.0
+    },
+    "max_drawdown": {
+      "model": "naive",
+      "symbol": "SPY",
+      "value": 0.0
+    },
+    "rmse": {
+      "model": "arima",
+      "symbol": "TLT",
+      "value": 0.01152
+    },
+    "sharpe": {
+      "model": "arima",
+      "symbol": "TLT",
+      "value": 0.73336
+    },
+    "smape": {
+      "model": "ridge",
+      "symbol": "TLT",
+      "value": 163.629337
+    },
+    "sortino": {
+      "model": "arima",
+      "symbol": "TLT",
+      "value": 1.102897
+    }
+  },
+  "best_model_per_symbol": {
+    "SPY": {
+      "sharpe": {
+        "model": "arima",
+        "symbol": "SPY",
+        "value": -0.12114
+      },
+      "rmse": {
+        "model": "arima",
+        "symbol": "SPY",
+        "value": 0.013149
+      },
+      "directional_accuracy": {
+        "model": "ridge",
+        "symbol": "SPY",
+        "value": 0.509259
+      },
+      "information_ratio": {
+        "model": "arima",
+        "symbol": "SPY",
+        "value": -0.465556
+      }
+    },
+    "AAPL": {
+      "sharpe": {
+        "model": "arima",
+        "symbol": "AAPL",
+        "value": 0.065165
+      },
+      "rmse": {
+        "model": "arima",
+        "symbol": "AAPL",
+        "value": 0.013581
+      },
+      "directional_accuracy": {
+        "model": "drift",
+        "symbol": "AAPL",
+        "value": 0.51455
+      },
+      "information_ratio": {
+        "model": "arima",
+        "symbol": "AAPL",
+        "value": -0.317871
+      }
+    },
+    "TLT": {
+      "sharpe": {
+        "model": "arima",
+        "symbol": "TLT",
+        "value": 0.73336
+      },
+      "rmse": {
+        "model": "arima",
+        "symbol": "TLT",
+        "value": 0.01152
+      },
+      "directional_accuracy": {
+        "model": "arima",
+        "symbol": "TLT",
+        "value": 0.521164
+      },
+      "information_ratio": {
+        "model": "arima",
+        "symbol": "TLT",
+        "value": -0.335195
+      }
+    }
+  },
+  "coverage": {
+    "naive": {
+      "coverage_80": 0.8006,
+      "coverage_95": 0.9477,
+      "n_obs": 6804
+    },
+    "drift": {
+      "coverage_80": 0.8001,
+      "coverage_95": 0.9486,
+      "n_obs": 6804
+    },
+    "ridge": {
+      "coverage_80": 0.7834,
+      "coverage_95": 0.9297,
+      "n_obs": 6804
+    },
+    "arima": {
+      "coverage_80": 0.8523,
+      "coverage_95": 0.9396,
+      "n_obs": 6804
+    },
+    "lstm": {
+      "coverage_80": 0.7897,
+      "coverage_95": 0.9321,
+      "n_obs": 6804
+    }
+  }
+}

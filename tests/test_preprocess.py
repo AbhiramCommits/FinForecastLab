@@ -33,6 +33,12 @@ def test_window_selection_and_gap_filling(raw_series):
     assert report["pct_missing_filled"] > 0
 
 
+def test_market_holidays_are_not_filled(raw_series):
+    holiday = raw_series.index[500]
+    clean, _ = clean_series(raw_series.drop(index=holiday))
+    assert holiday not in clean.index
+
+
 def test_leading_nan_rows_are_dropped():
     idx = pd.bdate_range("2020-01-01", periods=100)
     close = np.linspace(100, 120, 100)

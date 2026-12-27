@@ -6,8 +6,8 @@ venv/
 *.egg-info/
 .Python
 
-# Data & artifacts (raw data is regenerated from a pinned synthetic seed or
-# fetched from a public source; large binaries stay out of git)
+# Data & artifacts (prices come from Yahoo and are not redistributed here;
+# data/raw/_provenance.json has the fetch date and checksums)
 data/raw/*.csv
 data/processed/*.parquet
 models/*.pt

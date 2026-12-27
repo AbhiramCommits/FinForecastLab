@@ -92,6 +92,34 @@ def test_load_dataset_writes_provenance(tmp_path):
     assert config.raw_path("AAPL").exists()
 
 
+def test_failing_sources_stop_instead_of_inventing_prices(tmp_path, monkeypatch):
+    monkeypatch.setenv("FINFORECAST_OFFLINE", "0")
+    monkeypatch.setattr("finforecast.data.loader._from_yfinance", lambda *a: None)
+    monkeypatch.setattr("finforecast.data.loader._from_stooq", lambda *a: None)
+    config = Config(root=tmp_path, tickers=("SPY",))
+    with pytest.raises(RuntimeError, match="no live source"):
+        load_dataset(config)
+    assert not config.raw_path("SPY").exists()
+
+
+def test_synthetic_cache_is_not_taken_for_real_prices(tmp_path, monkeypatch):
+    config = Config(root=tmp_path, tickers=("SPY",))
+    load_dataset(config)
+    real = generate_synthetic_series("AAPL", config.start, config.end, seed=1)
+    real.attrs["source"] = "yfinance"
+    monkeypatch.setenv("FINFORECAST_OFFLINE", "0")
+    monkeypatch.setattr("finforecast.data.loader._from_yfinance", lambda *a: real)
+    load_dataset(config)
+    assert json.loads(config.provenance_path.read_text())["SPY"]["source"] == "yfinance"
+
+
+def test_standardize_accepts_dates_with_a_time_zone():
+    idx = pd.date_range("2020-01-02", periods=3, tz="America/New_York")
+    out = _standardize(pd.DataFrame({"Close": [1.0, 2.0, 3.0]}, index=idx))
+    assert out.index.tz is None
+    assert out.index[0] == pd.Timestamp("2020-01-02")
+
+
 def test_second_load_keeps_original_source(tmp_path):
     config = Config(root=tmp_path, tickers=("SPY",), seed=9)
     load_dataset(config)
